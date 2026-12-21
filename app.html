@@ -7742,12 +7742,12 @@ function loadLtBook(b){
   return Promise.all([
     db.from('lt_seg_today').select('symbol, entry_date, entry_price, stop_loss, curr_price, pnl_pct, days_held, room_pct')
       .eq('market', FEED_MARKET).eq('book', b),
-    db.from('lt_seg_journal').select('trade_date, symbol, action, price, pnl_pct, notes')
-      .eq('market', FEED_MARKET).eq('book', b).order('trade_date', { ascending:false }).limit(4000),
+    dbAll(function(){ return db.from('lt_seg_journal').select('trade_date, symbol, action, price, pnl_pct, notes')
+      .eq('market', FEED_MARKET).eq('book', b).order('trade_date', { ascending:false }).order('id', { ascending:false }); }),
     db.from('lt_seg_queue_today').select('as_of, position, symbol, state, price, stop_loss, room_pct, capacity, held, free_slots')
       .eq('market', FEED_MARKET).eq('book', b).order('position'),
-    db.from('lt_seg_positions').select('as_of, symbol, entry_price, stop_loss, curr_price, pnl_pct, days_held')
-      .eq('market', FEED_MARKET).eq('book', b).order('as_of', { ascending:false }).limit(9000)
+    dbAll(function(){ return db.from('lt_seg_positions').select('as_of, symbol, entry_price, stop_loss, curr_price, pnl_pct, days_held')
+      .eq('market', FEED_MARKET).eq('book', b).order('as_of', { ascending:false }).order('symbol'); })
   ]).then(function(res){
     res.forEach(function(r){ if(r.error) throw r.error; });
     var ltp = res[0].data || [], ltj = res[1].data || [],
@@ -7800,10 +7800,10 @@ function loadPure(){
   var mkt = pureMkt();
   if(PURE_CACHE[mkt]) return Promise.resolve(PURE_CACHE[mkt]);
   return Promise.all([
-    db.from(pureTbl('daily')).select('*').order('as_of', { ascending:true }).limit(2000),
+    dbAll(function(){ return db.from(pureTbl('daily')).select('*').order('as_of', { ascending:true }); }),
     db.from(pureTbl('holdings_today')).select('*'),
-    db.from(pureTbl('trades')).select('*').order('trade_date', { ascending:false }).limit(1000),
-    db.from(pureTbl('ledger')).select('*').order('line_no', { ascending:false }).limit(1000),
+    dbAll(function(){ return db.from(pureTbl('trades')).select('*').order('trade_date', { ascending:false }).order('id', { ascending:false }); }),
+    dbAll(function(){ return db.from(pureTbl('ledger')).select('*').order('line_no', { ascending:false }); }),
     db.from(pureTbl('notes')).select('*').order('note_date', { ascending:false }).limit(600),
     db.from(pureTbl('queue_today')).select('*').order('position'),
     pureIsOwner()
@@ -10197,6 +10197,32 @@ function setMarket(m){
   setLandingTab(LANDING_TAB, btn);
 }
 
+
+/* ============================================================
+   dbAll — Supabase hands back at most 1,000 rows per request
+   (the project's "Max rows" setting), whatever .limit() asks
+   for. History tables are far bigger: 30 positions a day for a
+   year is ~7,500 rows, so the charts were quietly cut to the
+   newest ~33 sessions. This pages through with .range() until
+   a short page comes back. The order must be total (a second
+   column breaks ties) or rows can repeat or go missing at the
+   page edges. Resolves to the same { data, error } shape.
+   ============================================================ */
+function dbAll(make, cap){
+  var size = 1000, out = [];
+  cap = cap || 500000;
+  function page(from){
+    return make().range(from, from + size - 1).then(function(r){
+      if(r.error) return out.length ? { data: out, error: null } : r;
+      var d = r.data || [];
+      out = out.concat(d);
+      if(d.length < size || out.length >= cap) return { data: out, error: null };
+      return page(from + size);
+    });
+  }
+  return page(0);
+}
+
 /* The hero names the exchange it is talking about. */
 function paintMarketCopy(){
   var us = (FEED_MARKET === 'US');
@@ -10245,26 +10271,26 @@ function ensureFeed(){
      against this account's plan, so what comes back IS what they are
      entitled to — the UI is not deciding. */
   feedPending = Promise.all([
-    db.from('screener_today').select('as_of, segment, symbol, rank, signal, sector, cat, price, ret3m, ret6m, ret12m, vol, is_new, fno').eq('market', FEED_MARKET),
+    dbAll(function(){ return db.from('screener_today').select('as_of, segment, symbol, rank, signal, sector, cat, price, ret3m, ret6m, ret12m, vol, is_new, fno').eq('market', FEED_MARKET).order('segment').order('symbol'); }),
     db.from('screener_teaser').select('segment, position, symbol, rank, signal, sector, total_rows').eq('market', FEED_MARKET).order('position'),
     db.from('positions_today').select('as_of, symbol, status, entry_date, entry_price, curr_price, stop_loss, target, pnl_pct, days_held').eq('market', FEED_MARKET),
-    db.from('mp_journal').select('trade_date, symbol, action, price, pnl_pct, notes').eq('market', FEED_MARKET).order('trade_date', { ascending:false }).limit(400),
+    dbAll(function(){ return db.from('mp_journal').select('trade_date, symbol, action, price, pnl_pct, notes').eq('market', FEED_MARKET).order('trade_date', { ascending:false }).order('id', { ascending:false }); }),
     db.from('waitlist_today').select('position, symbol, state, quality, price, pivot, dist_pivot, entry, stop_loss, target, capacity, held, free_slots').eq('market', FEED_MARKET).order('position'),
     /* The retained days of the queue, so a name that turned up today
        can be told apart from one that has been waiting a fortnight. */
-    db.from('waitlist_rows').select('symbol, as_of').eq('market', FEED_MARKET).order('as_of', { ascending:true }).limit(2000),
-    db.from('mp_history').select('as_of, symbol, status, entry_price, curr_price, pnl_pct, days_held').eq('market', FEED_MARKET).order('as_of', { ascending:false }).limit(9000),
+    dbAll(function(){ return db.from('waitlist_rows').select('symbol, as_of').eq('market', FEED_MARKET).order('as_of', { ascending:true }).order('symbol'); }),
+    dbAll(function(){ return db.from('mp_history').select('as_of, symbol, status, entry_price, curr_price, pnl_pct, days_held').eq('market', FEED_MARKET).order('as_of', { ascending:false }).order('symbol'); }),
     db.from('lt_today').select('symbol, entry_date, entry_price, stop_loss, curr_price, pnl_pct, days_held, room_pct').eq('market', FEED_MARKET),
-    db.from('lt_journal').select('trade_date, symbol, action, price, pnl_pct, notes').eq('market', FEED_MARKET).order('trade_date', { ascending:false }).limit(8000),
+    dbAll(function(){ return db.from('lt_journal').select('trade_date, symbol, action, price, pnl_pct, notes').eq('market', FEED_MARKET).order('trade_date', { ascending:false }).order('id', { ascending:false }); }),
     db.from('lt_waitlist').select('as_of, position, symbol, state, price, stop_loss, room_pct, capacity, held, free_slots').eq('market', FEED_MARKET).order('position'),
-    db.from('lt_history').select('as_of, symbol, entry_price, stop_loss, curr_price, pnl_pct, days_held').eq('market', FEED_MARKET).order('as_of', { ascending:false }).limit(9000),
+    dbAll(function(){ return db.from('lt_history').select('as_of, symbol, entry_price, stop_loss, curr_price, pnl_pct, days_held').eq('market', FEED_MARKET).order('as_of', { ascending:false }).order('symbol'); }),
     db.from('calls').select('symbol, name, horizon, price, entry, target, stop, rationale, call_date').order('sort_order'),
     db.from('sync_log').select('dataset, pushed_at, rows, as_of'),
     db.from('mp_teaser_today').select('book, position, symbol, sector, pnl_pct, days_held').eq('market', FEED_MARKET).order('position'),
     db.from('big_bets_today').select('position, symbol, company, sector, price, score, engine_rank, quality, newly_added, in_buy_range').eq('market', FEED_MARKET).order('position'),
     /* Live quotes for every name in the universe, every 15 minutes in
        market hours. Missing table or no rows: nothing changes. */
-    db.from('live_quotes').select('symbol, price, updated_at').eq('market', FEED_MARKET).limit(5000)
+    dbAll(function(){ return db.from('live_quotes').select('symbol, price, updated_at').eq('market', FEED_MARKET).order('symbol'); })
   ]).then(function(res){
     var scr = res[0].data || [];
     var tea = res[1].data || [];
