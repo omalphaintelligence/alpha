@@ -104,38 +104,38 @@ body.s-saffron{
 }
 body.s-light{
   /* Corporate white — one deep blue, everything else neutral. */
-  --curve:#262A7E;
+  --curve:#1C2A80;
   --tier-sb:#1B7F3B; --tier-b:#3D8B55; --tier-w:#9A6700;
   --on-fill:#FFFFFF;
-  --ink:#FFFFFF; --panel:#FFFFFF; --panel-2:#F4F5F7;
-  --line:#D9DBE1; --line-soft:#E8E9ED;
-  --text:#1A1A1A; --muted:#5F6368;
+  --ink:#FFFFFF; --panel:#FFFFFF; --panel-2:#F3F5F9;
+  --line:#DADFE8; --line-soft:#E9ECF2;
+  --text:#121626; --muted:#586074;
   --gold:#9A6700; --gold-dim:#B8892E;
   --green:#1B7F3B; --red:#C62828;
   --nav-bg:#FFFFFF;
   --veil-1:rgba(255,255,255,.30); --veil-2:rgba(255,255,255,.95);
   --glow:transparent;
   --grid:rgba(26,26,26,.05);
-  --r99:#9A6700; --r90:#1B7F3B; --r85:#0F6E7A; --r80:#262A7E; --r70:#6A3D8F;
-  --brand:#262A7E; --aura-1:transparent; --aura-2:transparent;
+  --r99:#9A6700; --r90:#1B7F3B; --r85:#0F6E7A; --r80:#1C2A80; --r70:#6A3D8F;
+  --brand:#1C2A80; --aura-1:transparent; --aura-2:transparent;
 }
 /* iPru-inspired light theme — burnt orange + warm cream, Inter font */
 body.s-light.s-ipru,body.mkt-us.s-light.s-ipru{
   /* Soft grey variant of the white theme. */
-  --curve:#262A7E;
+  --curve:#1C2A80;
   --tier-sb:#1B7F3B; --tier-b:#3D8B55; --tier-w:#9A6700;
   --on-fill:#FFFFFF;
-  --ink:#F4F5F7; --panel:#FFFFFF; --panel-2:#ECEDF1;
-  --line:#D2D5DC; --line-soft:#E3E5EA;
-  --text:#1A1A1A; --muted:#5F6368;
+  --ink:#F3F5F9; --panel:#FFFFFF; --panel-2:#EAEEF4;
+  --line:#D3D9E3; --line-soft:#E2E7EE;
+  --text:#121626; --muted:#586074;
   --gold:#9A6700; --gold-dim:#B8892E;
   --green:#1B7F3B; --red:#C62828;
   --nav-bg:#FFFFFF;
   --veil-1:rgba(244,245,247,.30); --veil-2:rgba(244,245,247,.95);
   --glow:transparent;
   --grid:rgba(26,26,26,.05);
-  --r99:#9A6700; --r90:#1B7F3B; --r85:#0F6E7A; --r80:#262A7E; --r70:#6A3D8F;
-  --brand:#262A7E; --aura-1:transparent; --aura-2:transparent;
+  --r99:#9A6700; --r90:#1B7F3B; --r85:#0F6E7A; --r80:#1C2A80; --r70:#6A3D8F;
+  --brand:#1C2A80; --aura-1:transparent; --aura-2:transparent;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -2666,7 +2666,7 @@ body.s-light #hero-wrap .hero-copy,body.s-light #hero-wrap .hero-quote{
 .dash-scope .td-green{background:#0d1f12}
 .dash-scope .td-saffron{background:#1f1200}
 .dash-scope .td-light{background:#FFFFFF;box-shadow:inset 0 0 0 1px #9aa0ab}
-.dash-scope .td-ipru{background:#D2D5DC}
+.dash-scope .td-ipru{background:#D3D9E3}
 .dash-scope .tabbar{display:flex;align-items:center;gap:3px;background:transparent;border-bottom:1px solid var(--line-soft);padding:10px 24px;overflow-x:auto;position:sticky;top:66px;z-index:200}
 .dash-scope .tabbar::-webkit-scrollbar{height:3px}
 .dash-scope .tabbar::-webkit-scrollbar-thumb{background:var(--b2)}
@@ -3795,7 +3795,7 @@ body.s-navy .recb-c1{background:#20234F!important;--hc-ring:#20234F}
 /* picture tiles: the subscription deck reads like the channel tiles on a
    showroom page — deep blue ground, white words, no gradient, no glow */
 .show-card{background:var(--brand)!important;box-shadow:none!important;border-radius:2px!important}
-.show-card:nth-child(2n){background:#1B1E5C!important}
+.show-card:nth-child(2n){background:#141F5E!important}
 body.s-navy .show-card{background:#262A6E!important}
 
 /* header: two clean tiers. Brand, market and actions on top; the page
@@ -3807,7 +3807,7 @@ body.s-navy .show-card{background:#262A6E!important}
 /* the row under the banner: words on white, one deep tile, one quiet quote */
 #hero-wrap .hero-copy{background:transparent!important;padding-left:0!important}
 #hero-wrap .hero-copy h1{font-size:clamp(34px,4vw,54px)!important;font-weight:300!important;line-height:1.08}
-#hero-wrap .ladder{background:#1B1E5C!important;color:#fff}
+#hero-wrap .ladder{background:#141F5E!important;color:#fff}
 #hero-wrap .ladder *{color:inherit}
 #hero-wrap .ladder .lad-live{color:#9EE2B4!important}
 #hero-wrap .hero-quote{background:transparent!important;border-left:1px solid var(--line)!important;padding-left:28px!important}
@@ -8870,7 +8870,7 @@ function insightsFor(o){
 }
 
 var INS_HUE = { Book:'#1F6FD1', Risk:'#D9483B', Position:'#0E8A8A', Momentum:'#7C4DCC', Sector:'#B7791F',
-                Record:'#0E8A5F', Exit:'#5B6B75', Curve:'#262A7E', Queue:'#9A5BD6', Account:'#B7791F' };
+                Record:'#0E8A5F', Exit:'#5B6B75', Curve:'#1C2A80', Queue:'#9A5BD6', Account:'#B7791F' };
 
 function insightPanel(list, accent){
   if(!list || !list.length) return '';
@@ -9009,7 +9009,7 @@ function bookStaticCards(pos, closed, weekly, accent){
   }
   if(weekly && weekly.series && weekly.series.length > 10){
     var S = weekly.series, yrs = (S.length - 1) / 52.18, m = S[S.length - 1] / S[0];
-    cards.push(['#262A7E', yrs > 1 ? 'Compounded' : 'Since the start', yrs > 1 ? '+' + ((Math.pow(m, 1 / yrs) - 1) * 100).toFixed(1) + '% a year'
+    cards.push(['#1C2A80', yrs > 1 ? 'Compounded' : 'Since the start', yrs > 1 ? '+' + ((Math.pow(m, 1 / yrs) - 1) * 100).toFixed(1) + '% a year'
       : (m >= 1 ? '+' : '') + ((m - 1) * 100).toFixed(1) + '%', yrs.toFixed(1) + ' years of record']);
   }
   return cards.length ? insightStatic(cards) : '';
@@ -10577,7 +10577,7 @@ var SCR_TRIO_VIEW = 0;
 var SCR_TRIO_ROWS = [];
 var SCR_TRIO_HIDE = 0;   /* rows past this index are masked for visitors */
 
-var SCR_TIER_HUE = { sb:'#1B7F3B', b:'#262A7E', w:'#9A6700' };
+var SCR_TIER_HUE = { sb:'#1B7F3B', b:'#1C2A80', w:'#9A6700' };
 
 function scrTrioHTML(rows, meta, open){
   var named = rows.filter(function(r){ return r && r.symbol; });
@@ -10615,7 +10615,7 @@ function scrTrioHTML(rows, meta, open){
         key('Watch', wa, SCR_TIER_HUE.w) + '</div></div>' +
     '<div class="sr-chips">' +
       '<span class="sr-chip" style="--c:var(--brand)"><b>' + fresh + '</b> new today</span>' +
-      '<span class="sr-chip" style="--c:#262A7E"><b>' + spikes + '</b> volume spikes</span>' +
+      '<span class="sr-chip" style="--c:#1C2A80"><b>' + spikes + '</b> volume spikes</span>' +
     '</div>' +
   '</article>';
 
@@ -14250,7 +14250,7 @@ function wfItems(){
   try{
     if(typeof US_CURVE !== 'undefined' && US_CURVE.length > 1){
       var u = (US_CURVE[US_CURVE.length - 1] / US_CURVE[0] - 1) * 100;
-      if(u > 0) add('US book', '#262A7E', '<b>+' + u.toFixed(1) + '%</b> since November 2025');
+      if(u > 0) add('US book', '#1C2A80', '<b>+' + u.toFixed(1) + '%</b> since November 2025');
     }
   }catch(e){}
 
