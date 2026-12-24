@@ -1,14 +1,14 @@
 /* Alpha Intel — data health dot (v2).
-   sync_log khud padhta hai (dataset, pushed_at, note), har 60 sec me.
+   Reads sync_log (dataset, pushed_at, note) every 60 seconds.
 
-   Green  = sab taaza (36 ghante) aur health row 'OK'
-   Yellow = data 36 ghante se purana, ya koi dataset baaki se 30 ghante peeche
-   Red    = health row 'FAIL: ...' (kaun sa step fail hua wo click par dikhega),
-            ya data 72 ghante se purana, ya koi dataset 72 ghante peeche
-   Grey   = sync_log me abhi koi row nahi
-   Click karo to detail dikhega. Sirf admin ko dikhta hai (neeche badal sakte ho). */
+   Green  = everything fresh (within 36 hours) and the health row is 'OK'
+   Yellow = data older than 36 hours, or one dataset 30+ hours behind the rest
+   Red    = health row 'FAIL: ...' (the failed step shows on click),
+            or data older than 72 hours, or one dataset 72+ hours behind
+   Grey   = no rows in sync_log yet
+   Click for details. Shown to the admin only (change below). */
 (function () {
-  var ADMIN_ONLY = true;          /* false karo to sab members ko dikhega */
+  var ADMIN_ONLY = true;          /* set to false to show it to every member */
   var YELLOW_H = 36, RED_H = 72, LAG_YELLOW_H = 30, LAG_RED_H = 72;
   var REFRESH_MS = 60000;
 
@@ -83,7 +83,7 @@
     });
     if (!rows.length) {
       d.className = 'hd-dot' + open;
-      pop.innerHTML = '<b>Data health</b><div><span>sync_log me abhi koi row nahi</span></div>';
+      pop.innerHTML = '<b>Data health</b><div><span>No rows in sync_log yet</span></div>';
       return;
     }
 
@@ -110,10 +110,10 @@
                    '</span><em>' + ago(now - t) + '</em></div>');
       });
 
-    var title = level === 0 ? 'Sab theek — data taaza hai'
-              : failNote    ? 'Dhyan do — pichhle run me step fail hua'
-              : level === 1 ? 'Data thoda purana / koi dataset peeche'
-              :               'Dhyan do — data purana ya koi dataset ruka hua';
+    var title = level === 0 ? 'All good — data is fresh'
+              : failNote    ? 'Attention — a step failed in the last run'
+              : level === 1 ? 'Data is a little old, or one dataset is behind'
+              :               'Attention — data is old, or a dataset has stopped';
     d.className = 'hd-dot ' + ['g', 'y', 'r'][level] + open;
     pop.innerHTML = '<b>' + title + '</b>' + lines.join('') +
                     (failNote ? '<p>' + esc(failNote) + '</p>' : '');
@@ -133,7 +133,7 @@
 
   function cycle() { load(); paint(); }
   cycle();
-  setInterval(cycle, 20000);                 /* market switch / login jaldi pakde */
+  setInterval(cycle, 20000);                 /* picks up a market switch or login quickly */
   setInterval(function () { BUSY = false; load(); }, REFRESH_MS);
   window.addEventListener('load', cycle);
 })();
